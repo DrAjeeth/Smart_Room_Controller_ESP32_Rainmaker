@@ -29,9 +29,14 @@ static constexpr uint8_t PIN_REG_S3 = 17; // Speed 3 (external pull-up)
 static constexpr uint8_t PIN_REG_S4 = 36; // Speed 4 (SP, input-only, external pull-up)
 static constexpr uint8_t PIN_REG_S5 = 16; // Speed 5 (external pull-up)
 
-// --- Version 2 & Future Reserved Pins (DO NOT ALLOCATE IN V1) ---
-// TM1637 HH:MM clock: GPIO21 (CLK), GPIO22 (DIO)
-// V2 sensors/UI: GPIO32 (IR RX), GPIO34 (LDR), GPIO19 (IR TX), GPIO4 (Touch T0), GPIO23 (spare w/ ext pull-up)
+// --- Version 2 Hardware Pins ---
+static constexpr uint8_t PIN_TM1637_CLK = 21; // TM1637 Clock
+static constexpr uint8_t PIN_TM1637_DIO = 22; // TM1637 Data I/O
+static constexpr uint8_t PIN_DHT22      = 33; // DHT22 Temperature/Humidity
+static constexpr uint8_t PIN_TOUCH_TTP  = 4;  // TTP223 Digital Touch Module
+
+// --- Version 3 Reserved Pins (DO NOT ALLOCATE IN V2) ---
+// GPIO32 (IR RX), GPIO19 (IR TX), GPIO34 (LDR)
 
 // --- 74HC595 Relay Output Bit Mapping (Active-Low: 0 = ON, 1 = OFF) ---
 // Q0 = EMPTY, Q1 = R1, Q2 = R2, Q3 = R3, Q4 = R4, Q5 = EMPTY, Q6 = BULB, Q7 = LIGHT
@@ -64,12 +69,29 @@ static constexpr uint32_t REGULATOR_SETTLE_MS  = 80;  // Whole 5-bit pattern set
 static constexpr uint32_t RELAY_DEADTIME_MS    = 40;  // Break-before-make dead-time between fan speeds
 static constexpr uint32_t NVS_SAVE_DEBOUNCE_MS = 250; // Coalesce rapid changes before NVS commit
 
+// --- Version 2 Timing & Display Configuration ---
+static constexpr uint32_t CLOCK_COLON_BLINK_MS    = 1000; // 1s ON / 1s OFF
+static constexpr bool     CLOCK_BLINK_COLON       = true;
+static constexpr uint8_t  CLOCK_BRIGHTNESS_DAY    = 4;    // 06:00–20:59 IST
+static constexpr uint8_t  CLOCK_BRIGHTNESS_NIGHT  = 1;    // 21:00–05:59 IST
+static constexpr uint8_t  CLOCK_DAY_START_HOUR    = 6;
+static constexpr uint8_t  CLOCK_NIGHT_START_HOUR  = 21;
+static constexpr const char* IST_TZ_POSIX         = "IST-5:30";
+static constexpr const char* IST_TZ_RMAKER        = "Asia/Kolkata";
+
+static constexpr uint32_t DHT_POLL_INTERVAL_MS    = 10000; // 10s non-blocking read
+static constexpr uint32_t DHT_REPORT_INTERVAL_MS  = 60000; // Force RainMaker sync at least every 60s
+static constexpr bool     TOUCH_ACTIVE_HIGH       = true;  // Standard TTP223 active-HIGH output
+static constexpr uint32_t TOUCH_DEBOUNCE_MS       = 30;
+static constexpr uint32_t TOUCH_DOUBLE_TAP_MS     = 400;   // Max gap between 1st and 2nd tap
+
 // --- RainMaker Classic Configuration ---
 static constexpr const char* RM_NODE_NAME        = "Smart Room Controller";
 static constexpr const char* RM_NODE_TYPE        = "Smart Room";
 static constexpr const char* RM_DEV_LIGHT_NAME   = "Tubelight";
 static constexpr const char* RM_DEV_BULB_NAME    = "Smart Lamp";
 static constexpr const char* RM_DEV_FAN_NAME     = "Ceiling Fan";
+static constexpr const char* RM_DEV_CLIMATE_NAME = "Room Climate";
 static constexpr const char* RM_POP              = "abcd1234"; // Change before deployment
 static constexpr const char* RM_SERVICE_NAME_PFX = "AJMO_";
 

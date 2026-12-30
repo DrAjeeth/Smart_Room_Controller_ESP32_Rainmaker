@@ -8,9 +8,10 @@
 
 // Note: RMakerManager relies on Espressif's ESP RainMaker Classic Arduino API
 // (arduino-esp32 v3.x, RainMaker 4MB partition scheme).
-static LightBulb*         s_lightDevice = nullptr;
-static LightBulb*         s_bulbDevice  = nullptr;
-static Device*            s_fanDevice   = nullptr;
+static LightBulb*         s_lightDevice   = nullptr;
+static LightBulb*         s_bulbDevice    = nullptr;
+static Device*            s_fanDevice     = nullptr;
+static TemperatureSensor* s_climateDevice = nullptr;
 static RainMakerCallbacks s_callbacks{};
 static char               s_serviceName[16] = "";
 
@@ -113,7 +114,14 @@ void RainMakerManager::begin(const AppState& initialState, const RainMakerCallba
     myNode.addDevice(*s_bulbDevice);
     myNode.addDevice(*s_fanDevice);
 
+    // Room Climate (DHT22: Temperature + Humidity read-only parameters)
+    s_climateDevice = new TemperatureSensor(RM_DEV_CLIMATE_NAME, nullptr, 0.0f);
+    Param humidityParam("Humidity", nullptr, value(0.0f), PROP_FLAG_READ);
+    s_climateDevice->addParam(humidityParam);
+    myNode.addDevice(*s_climateDevice);
+
     // RainMaker services (OTA omitted on rainmaker_4MB_no_ota.csv to save heap/flash)
+    RMaker.setTimeZone(IST_TZ_RMAKER);
     RMaker.enableTZService();
     RMaker.enableSchedule();
     RMaker.enableScenes();
@@ -172,4 +180,13 @@ void RainMakerManager::syncState(const AppState& state) {
         s_fanDevice->updateAndReportParam(ESP_RMAKER_DEF_POWER_NAME, state.fanPower);
         s_fanDevice->updateAndReportParam(ESP_RMAKER_DEF_SPEED_NAME, static_cast<int>(state.fanSpeed));
     }
+}
+
+void RainMakerManager::syncClimate(float tempC, float humidityPct) {
+    if (!initialized_ || s_climateDevice == nullptr) {
+        return;
+    }
+
+    s_climateDevice->updateAndReportParam(ESP_RMAKER_DEF_TEMPERATURE_NAME, tempC);
+    s_climateDevice->updateAndReportParam("Humidity", humidityPct);
 }

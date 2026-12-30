@@ -14,6 +14,7 @@ class RainMakerManager {
 public:
     void begin(const AppState& initialState, const RainMakerCallbacks& cb);
     void syncState(const AppState& state);
+    void syncClimate(float tempC, float humidityPct);
 
 private:
     static bool initialized_;

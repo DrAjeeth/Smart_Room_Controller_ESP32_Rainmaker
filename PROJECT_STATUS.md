@@ -1,8 +1,8 @@
 # ESP32 Smart Room Controller — Project Status
 
-**Current Phase:** Phase 2 — V1 Modular Firmware Implemented (Ready for Arduino Compile & Hardware Bench Test)  
-**Target Hardware:** Classic ESP32-WROOM-32 + 74HC595 + 8-Channel Active-Low Relay Board  
-**Canonical Spec:** `SPEC_V1.md` *(Note: `SPEC_V1.md` is currently empty / 0 bytes; constraints below are sourced from `AGENTS.md` and `.agents/workflows/phase1-review.md`)*
+**Current Phase:** Version 2 Implemented & Compiled (`v2-dev` branch, ready for bench testing)  
+**Target Hardware:** 38-Pin ESP32-WROOM-32 + 74HC595 + 8-Channel Active-Low Relay Board  
+**Canonical Spec:** `SPEC_V2.md` (V1 archived on `main` @ `v1.0-stable`, `releases/v1.0-stable.bin`)
 
 ---
 
@@ -95,11 +95,12 @@
 - `firmware/smart_room_controller/storage_manager.h` / `.cpp` — NVS persistence (`Preferences`) with coalesced changed-only writes and state sanitization.
 - `firmware/smart_room_controller/rainmaker_manager.h` / `.cpp` — ESP RainMaker Classic (`RMaker.h`, `WiFiProv.h`, `LightBulb` x2, `Fan` with `0–5` `Speed` slider, BLE provisioning).
 - `firmware/smart_room_controller/smart_room_controller.ino` — Top-level non-blocking coordinator integrating NVS boot restoration, local-independent input callbacks, and cloud sync.
-- `platformio.ini` — PlatformIO configuration reusing `firmware/smart_room_controller/` (`pioarduino` `55.03.37` / `arduino-esp32` `3.3.7`, `rainmaker_4MB_no_ota.csv`, `-Wall -Wextra`).
+- `firmware/smart_room_controller/clock_manager.h` / `.cpp` — V2 TM1637 12-hr IST clock (`GPIO21/22`, `06:00–21:00` brightness `4`, `21:00–06:00` brightness `1`, `1s ON / 1s OFF` colon blink, `--:--` pre-sync).
+- `firmware/smart_room_controller/dht_manager.h` / `.cpp` — V2 non-blocking `DHT22` reader (`GPIO33`, `10s` poll, delta/60s RainMaker sync).
+- `firmware/smart_room_controller/touch_manager.h` / `.cpp` — V2 `TTP223` double-tap detector (`GPIO4`, `400 ms` window).
+- `platformio.ini` — Updated for V2 (`TM1637`, `DHT sensor library`, `Adafruit Unified Sensor`, `rainmaker_4MB_no_ota.csv`).
 - **Test Results:**
-  - **PlatformIO Compile Check:** **PASSED** (`pio run`, 72.01s, zero errors).
-  - **Memory Usage:** RAM `20.0%` (`65,620 / 327,680` bytes), Flash `50.7%` (`2,048,273 / 4,038,656` bytes).
-  - **Partition Note:** Dual-OTA `rainmaker.csv` (`1,966,080` bytes/app) overflowed by `82,193` bytes (`104.2%`) due to `arduino-esp32` v3.3.7 + RainMaker + BLE provisioning size; switched to `rainmaker_4MB_no_ota.csv`.
+  - **V2 PlatformIO Compile Check:** **PASSED** (`pio run`, 91.38s, zero errors; RAM `20.0%`, Flash `50.2%` / `2,028,921` bytes).
   - **Bench Test (Current):**
     - Crash-free boot and local operation confirmed.
     - All 3 latching wall switches (Tubelight, Smart Lamp, Fan) toggle cleanly.
